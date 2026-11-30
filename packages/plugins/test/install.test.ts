@@ -18,6 +18,9 @@ import {
 } from '../scripts/install.mjs';
 import { REPO_ROOT } from './helpers';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 const VERSION = '0.1.0';
 const NOT_INSTALLED = { marketplaceAdded: false, plugin: { installed: false } };
 
@@ -77,7 +80,7 @@ describe('detectAccounts', () => {
     expect(detectAccounts({ env: { CLAUDE_CONFIG_DIR: join(home, '.claude') }, home })).toHaveLength(2);
   });
 
-  test('AI_OFFICE_CLAUDE_DIRS replaces the scan; --account replaces both', () => {
+  test.skipIf(IS_WINDOWS)('AI_OFFICE_CLAUDE_DIRS replaces the scan; --account replaces both', () => {
     const env = { AI_OFFICE_CLAUDE_DIRS: `${join(home, '.claude-empty')}, ~/custom` };
     expect(detectAccounts({ env, home }).map((a) => a.dir)).toEqual([
       join(home, '.claude-empty'),

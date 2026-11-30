@@ -12,6 +12,9 @@ import { MessageRegistry } from './registries/messages';
 import { describePermission, describeSuggestion } from './registries/permission-text';
 import { type FakeClaudeDir, T0, assistantLine, jsonl, makeFakeClaude, toolUse, userLine } from './test-helpers';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 const en = (message: Msg | undefined): string => translateShared('en', message as Msg);
 const es = (message: Msg | undefined): string => translateShared('es', message as Msg);
 const pt = (message: Msg | undefined): string => sourceText(message as Msg);
@@ -120,7 +123,7 @@ describe('status reasons', () => {
 });
 
 describe('accounts', () => {
-  test('only ~/.claude is the default account, keeping the pt-BR label', () => {
+  test.skipIf(IS_WINDOWS)('only ~/.claude is the default account, keeping the pt-BR label', () => {
     const accounts = accountsFromDirs(['/home/u/.claude-work', '/home/u/.claude'], '/home/u');
     expect(accounts.map((a) => [a.label, a.isDefault])).toEqual([
       ['Pessoal', true],

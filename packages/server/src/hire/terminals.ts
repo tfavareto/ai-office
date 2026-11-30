@@ -7,7 +7,7 @@ import { execFile, spawn } from 'node:child_process';
 import { hasControlCharacter } from '../util/text';
 import { shellQuote } from './command';
 import { type IsExecutable, isExecutableFile } from './claude-path';
-import { delimiter, dirname, isAbsolute, join } from 'node:path';
+import { dirname, posix } from 'node:path';
 
 export type LaunchErrorCode = 'no-terminal' | 'terminal-failed' | 'unsupported-platform';
 
@@ -167,9 +167,9 @@ export function linuxArguments(terminal: LinuxTerminal, scriptPath: string): str
 
 function findOnPath(command: string, env: NodeJS.ProcessEnv, isExecutable: IsExecutable): string | undefined {
   return (env.PATH ?? '')
-    .split(delimiter)
-    .filter((dir) => dir !== '' && isAbsolute(dir))
-    .map((dir) => join(dir, command))
+    .split(':')
+    .filter((dir) => dir !== '' && posix.isAbsolute(dir))
+    .map((dir) => posix.join(dir, command))
     .find((candidate) => isExecutable(candidate));
 }
 

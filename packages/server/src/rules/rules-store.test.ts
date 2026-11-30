@@ -5,6 +5,9 @@ import { silentLogger } from '../log';
 import { makeTempDir, removeDir } from '../test-helpers';
 import { RULES_FILE, RULES_LOG_FILE, RulesStore } from './rules-store';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 let dir: string;
 const NOW = Date.parse('2026-10-19T15:00:00Z');
 
@@ -29,7 +32,7 @@ async function mode(name: string): Promise<number> {
 }
 
 describe('RulesStore: saving', () => {
-  test('writes rules and log atomically with mode 0600 and a schema version', async () => {
+  test.skipIf(IS_WINDOWS)('writes rules and log atomically with mode 0600 and a schema version', async () => {
     const store = open();
     await store.load();
     store.book.create(draft);

@@ -36,7 +36,7 @@ Run one package with `npx vitest run --project server` (or `shared`, `web`, `plu
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs on every push to `main`, every pull request and on demand. It uses a matrix of **Ubuntu, macOS and Windows** with **Node 22 and 24**, and for each runs: `npm ci`, typecheck, lint, test, build, the validator tests and `npm run docs:check`. The Windows jobs are new and do not block a merge yet (`continue-on-error`); read their results before relying on Windows. The workflow has read-only repository permissions.
+`.github/workflows/ci.yml` runs on every push to `main`, every pull request and on demand. It uses a matrix of **Ubuntu, macOS and Windows** with **Node 22 and 24**, and for each runs: `npm ci`, typecheck, lint, test, build, `npm run smoke` (starts the built server and loads `/api/health` and the office page), the validator tests and `npm run docs:check`. Tests that check POSIX-only behaviour (file modes, `/bin/sh`, POSIX paths) are skipped on Windows. The Windows jobs are new and do not block a merge yet (`continue-on-error`); read their results before relying on Windows. The workflow has read-only repository permissions.
 
 ## Frame-rate measurements
 

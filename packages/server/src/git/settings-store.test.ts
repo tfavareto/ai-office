@@ -5,6 +5,9 @@ import { silentLogger } from '../log';
 import { makeTempDir, removeDir } from '../test-helpers';
 import { GIT_SETTINGS_FILE, GitSettingsStore } from './settings-store';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 let dir: string;
 beforeEach(async () => {
   dir = await makeTempDir('ai-office-gitset-');
@@ -18,7 +21,7 @@ describe('GitSettingsStore', () => {
     expect(store.pullRequests).toBe(false);
   });
 
-  test('keeps the choice across restarts, in a private file', async () => {
+  test.skipIf(IS_WINDOWS)('keeps the choice across restarts, in a private file', async () => {
     // Arrange
     const first = new GitSettingsStore(dir, silentLogger);
     // Act

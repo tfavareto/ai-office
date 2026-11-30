@@ -7,6 +7,9 @@ import { makeTempDir, removeDir } from '../test-helpers';
 import { parseProgressFile } from './parse';
 import { PROGRESS_FILE, ProgressStore } from './store';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 let dir: string;
 beforeEach(async () => {
   dir = await makeTempDir('ai-office-progress-');
@@ -40,7 +43,7 @@ describe('ProgressStore', () => {
     expect(loaded).toEqual(saved);
   });
 
-  test('writes a private, versioned file and leaves no temp file behind', async () => {
+  test.skipIf(IS_WINDOWS)('writes a private, versioned file and leaves no temp file behind', async () => {
     await new ProgressStore(dir, silentLogger, () => NOW).save(sample());
 
     expect(((await stat(join(dir, PROGRESS_FILE))).mode & 0o777).toString(8)).toBe('600');

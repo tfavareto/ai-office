@@ -73,7 +73,10 @@ describe('listRollouts', () => {
     await mkdir(join(fake.dir, 'sessions', 'tmp'));
     const found = await listRollouts(fake.dir, T0 - 3600_000);
     expect(found.map((file) => file.path)).toEqual([recent]);
-    expect(found[0]).toMatchObject({ threadId: THREAD, rel: expect.stringContaining('sessions/2026/10/19/rollout-') });
+    expect(found[0]).toMatchObject({
+      threadId: THREAD,
+      rel: expect.stringContaining(join('sessions', '2026', '10', '19', 'rollout-')),
+    });
   });
 
   test('files older than the cut are left out even in a recent folder', async () => {

@@ -21,6 +21,7 @@ import {
 import { HOUR_MS } from '../usage/periods';
 import { type UsageRow, rowTokens } from '../usage/types';
 import { DEMO_PROJECTS } from './content';
+import { lastSegment } from '../team/sanitize';
 
 const MIN = 60_000;
 const COMMIT_KEYS = 8;
@@ -263,7 +264,7 @@ export function demoDayReport(input: DemoReportInput): DayReport {
   const projects: ReportProject[] = [...byProject]
     .map(([id, agents]) => ({
       id,
-      name: id.split('/').filter(Boolean).pop() ?? id,
+      name: lastSegment(id),
       agents: [...agents].sort((a, b) => b.activeMs - a.activeMs),
     }))
     .sort((a, b) => total(b.agents) - total(a.agents));

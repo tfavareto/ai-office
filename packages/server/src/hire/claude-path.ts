@@ -3,7 +3,7 @@
 // `claude.exe`; an npm install is a `claude.cmd` shim, which cannot be started without a shell, so its JavaScript
 // entry point is returned instead (the launcher runs it with node).
 import { accessSync, constants, statSync } from 'node:fs';
-import { delimiter, isAbsolute, join, win32 } from 'node:path';
+import { posix, win32 } from 'node:path';
 
 /** Home-relative locations of the native installer's `claude`, in order of preference. */
 const FALLBACKS = ['.local/bin/claude', '.claude/local/claude'] as const;
@@ -55,9 +55,9 @@ function resolveOnWindows({ env, home, isExecutable = isExecutableFile }: Claude
 export function resolveClaudeExecutable(lookup: ClaudeLookup): string | undefined {
   if ((lookup.platform ?? process.platform) === 'win32') return resolveOnWindows(lookup);
   const { env, home, isExecutable = isExecutableFile } = lookup;
-  const onPath = pathDirs(env.PATH, delimiter, isAbsolute)
-    .map((dir) => join(dir, 'claude'))
+  const onPath = pathDirs(env.PATH, ':', posix.isAbsolute)
+    .map((dir) => posix.join(dir, 'claude'))
     .find((candidate) => isExecutable(candidate));
   if (onPath !== undefined) return onPath;
-  return FALLBACKS.map((relative) => join(home, relative)).find((candidate) => isExecutable(candidate));
+  return FALLBACKS.map((relative) => posix.join(home, relative)).find((candidate) => isExecutable(candidate));
 }

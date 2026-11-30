@@ -1,11 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import { ConfigError, isLoopbackHost, isWildcardHost, loadConfig, parseFlags } from './config';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 const load = (env: NodeJS.ProcessEnv, argv: string[] = []) =>
   loadConfig({ HOME: '/home/u', ...env }, argv, '/web/dist');
 
 describe('loadConfig', () => {
-  test('uses the documented defaults', () => {
+  test.skipIf(IS_WINDOWS)('uses the documented defaults', () => {
     expect(load({})).toMatchObject({
       port: 4848,
       host: '127.0.0.1',
@@ -18,7 +21,7 @@ describe('loadConfig', () => {
     });
   });
 
-  test('reads environment variables', () => {
+  test.skipIf(IS_WINDOWS)('reads environment variables', () => {
     const config = load({
       AI_OFFICE_PORT: '4899',
       AI_OFFICE_HOST: 'localhost',
@@ -41,7 +44,7 @@ describe('loadConfig', () => {
     expect(load({})).toMatchObject({ codexDirs: [], codexHomeEnv: undefined, codexDisabled: false });
   });
 
-  test('Codex: CODEX_HOME, extra homes and the switch that turns it off', () => {
+  test.skipIf(IS_WINDOWS)('Codex: CODEX_HOME, extra homes and the switch that turns it off', () => {
     expect(load({ CODEX_HOME: '~/work-codex', AI_OFFICE_CODEX_DIRS: '~/.codex-b, /tmp/c3 ,' })).toMatchObject({
       codexHomeEnv: '/home/u/work-codex',
       codexDirs: ['/home/u/.codex-b', '/tmp/c3'],

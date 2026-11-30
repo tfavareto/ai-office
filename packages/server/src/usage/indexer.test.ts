@@ -18,6 +18,9 @@ import {
 import { INDEX_DIR_NAME } from './index-file';
 import { UsageIndexer } from './indexer';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 let fake: FakeClaudeDir;
 let state: string;
 let accounts: Account[];
@@ -236,7 +239,7 @@ describe('incremental reading and persistence', () => {
     expect(sum(rows(again), 'output')).toBe(70);
   });
 
-  test('stores only numbers, with private permissions', async () => {
+  test.skipIf(IS_WINDOWS)('stores only numbers, with private permissions', async () => {
     // Arrange
     await fake.writeTranscript(
       's1',

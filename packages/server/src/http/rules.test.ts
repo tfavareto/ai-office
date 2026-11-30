@@ -20,6 +20,9 @@ import {
   type FakeClaudeDir,
 } from '../test-helpers';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 let fake: FakeClaudeDir;
 let state: string;
 let web: string;
@@ -96,7 +99,7 @@ function openPage(): Promise<void> {
 }
 
 describe('rules endpoints', () => {
-  test('create, list, edit and delete a rule, persisted with mode 0600', async () => {
+  test.skipIf(IS_WINDOWS)('create, list, edit and delete a rule, persisted with mode 0600', async () => {
     await boot();
     expect(await json(await send('GET', '/api/rules'))).toEqual({ rules: [] });
     const created = await send(

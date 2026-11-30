@@ -6,6 +6,9 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { makeTempDir, removeDir } from '../test-helpers';
 import { UnquotableError, buildLauncherScript, claudeArguments, shellQuote, type LaunchSpec } from './command';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 /** Values that break naive quoting: quotes, spaces, expansions, newlines, backslashes, unicode, leading dashes. */
 const NASTY = [
   'plain',
@@ -26,7 +29,7 @@ const NASTY = [
 ];
 
 describe('shellQuote', () => {
-  test.each(NASTY)('round-trips %j through sh unchanged', (value) => {
+  test.skipIf(IS_WINDOWS).each(NASTY)('round-trips %j through sh unchanged', (value) => {
     const out = execFileSync('/bin/sh', ['-c', `printf '%s' ${shellQuote(value)}`], { encoding: 'utf8' });
 
     expect(out).toBe(value);
@@ -67,7 +70,7 @@ describe('claudeArguments', () => {
   });
 });
 
-describe('buildLauncherScript run by a real sh', () => {
+describe.skipIf(IS_WINDOWS)('buildLauncherScript run by a real sh', () => {
   let root: string;
   let projects: string;
   let workDir: string;

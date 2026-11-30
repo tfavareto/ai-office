@@ -23,6 +23,9 @@ import {
 import { MAX_CLIENTS } from './sse';
 import { HEADERS_TIMEOUT_MS, REQUEST_TIMEOUT_MS, SECURITY_HEADERS } from './server';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 let fake: FakeClaudeDir;
 let state: string;
 let web: string;
@@ -107,7 +110,7 @@ const until = async (check: () => boolean, ms = 3000): Promise<void> => {
 };
 
 describe('access token', () => {
-  test('is created with mode 0600 in a 0700 state dir, and reused on the next start', async () => {
+  test.skipIf(IS_WINDOWS)('is created with mode 0600 in a 0700 state dir, and reused on the next start', async () => {
     await boot();
     const path = join(state, 'token');
     const first = (await readFile(path, 'utf8')).trim();
@@ -120,7 +123,7 @@ describe('access token', () => {
     expect(token()).toBe(first);
   });
 
-  test('a malformed token file is replaced by a fresh random token', async () => {
+  test.skipIf(IS_WINDOWS)('a malformed token file is replaced by a fresh random token', async () => {
     await mkdir(state, { recursive: true });
     await writeFile(join(state, 'token'), 'short', { mode: 0o644 });
     await boot();

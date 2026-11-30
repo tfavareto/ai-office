@@ -6,6 +6,9 @@ import { makeTempDir, removeDir } from '../test-helpers';
 import { exportIdentity, newIdentity } from './keys';
 import { TeamStore, readHostFile, readJoinedFile, readSettingsFile, type HostFile } from './store';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 const dirs: string[] = [];
 afterEach(async () => {
   for (const dir of dirs.splice(0)) await removeDir(dir);
@@ -23,7 +26,7 @@ const hostFile = (): HostFile => ({
 });
 
 describe('TeamStore', () => {
-  test('round-trips the host file with private permissions', async () => {
+  test.skipIf(IS_WINDOWS)('round-trips the host file with private permissions', async () => {
     const dir = await makeTempDir('ai-office-store-');
     dirs.push(dir);
     const store = new TeamStore(dir, silentLogger);
