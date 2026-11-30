@@ -17,6 +17,7 @@ import {
   msg,
   sourceText,
   type Progress,
+  lastSegment,
 } from '@ai-office/shared';
 import { Engine } from './claude/engine';
 import { CodexEngine } from './codex/engine';
@@ -192,7 +193,7 @@ export function createApp(config: ServerConfig, log: Logger, options: AppOptions
     onChange: () => snapshots.markDirty(),
     onExpired: (hire) => {
       const message = msg('notice.hire.timeout', {
-        project: hire.projectId.split('/').filter(Boolean).pop() ?? hire.projectId,
+        project: lastSegment(hire.projectId),
       });
       hub.broadcastNotice({
         id: `n-${newId(6)}`,

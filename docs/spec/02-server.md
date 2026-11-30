@@ -234,7 +234,11 @@ shell quoting (the only metacharacter inside quotes is the quote itself), the pr
 dash), and a NUL byte is refused. The terminal is told to run `/bin/sh '<script path>'`; nothing from the request ever reaches a
 shell command line, an AppleScript string or an argv other than through that script. A launcher nobody ran is removed after 10 minutes. macOS: `osascript`
 (argument array, no shell) opens **Terminal.app**, or **iTerm2** when it is running and Terminal.app is not; Linux tries `x-terminal-emulator`,
-`gnome-terminal`, `konsole`, `xfce4-terminal` and `xterm` in order (`spawn`, detached, no shell). The launcher is an injectable
+`gnome-terminal`, `konsole`, `xfce4-terminal` and `xterm` in order (`spawn`, detached, no shell). Windows has no `/bin/sh`, so the launcher
+there is `launch.mjs`, a Node.js module that holds every value as a JSON literal, deletes its directory, enters the project, sets or
+clears `CLAUDE_CONFIG_DIR` and starts `claude.exe` (or, for an npm install, its `cli.js` with node) with an argument array; `cmd.exe /d
+/v:off /s /c "start "AI Office" "<node>" "<launch.mjs>""` opens it in a new console window, and the two paths are refused when they hold
+a quote, `%` or a control character. The launcher is an injectable
 dependency (`AppOptions.hire.launcher`), so tests never open terminals.
 
 ## Day report (`packages/server/src/report/`)

@@ -17,6 +17,8 @@ describe('normalizeFolderInput', () => {
     expect(expandHome('~', home)).toBe(home);
     expect(normalizeFolderInput('~/code/app', home)).toBe('/home/ana/code/app');
     expect(normalizeFolderInput('~other/app', home)).toBeUndefined();
+    // Windows people type a backslash after the tilde.
+    expect(expandHome('~\\code\\app', home)).toBe(join(home, 'code\\app'));
   });
 
   test.each(['', '   ', 'relative/path', './app', '../app', '/work/a\0b', '/work/a\nb', `/${'x'.repeat(1100)}`])(

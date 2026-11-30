@@ -11,6 +11,7 @@ import {
   checkAlias,
   checkName,
   resolveLook,
+  lastSegment,
 } from '@ai-office/shared';
 
 /** Where an agent's look choices are kept: for it alone, for its whole room, or for its account. */
@@ -187,8 +188,7 @@ export function customizedItems(
     if (room.look !== undefined) changes.push('team');
     if (room.pinned === true) changes.push('pinned');
     if (room.hidden === true) changes.push('hidden');
-    const label =
-      room.alias ?? rooms.get(id)?.originalName ?? rooms.get(id)?.name ?? id.split('/').filter(Boolean).pop() ?? id;
+    const label = room.alias ?? rooms.get(id)?.originalName ?? rooms.get(id)?.name ?? lastSegment(id);
     items.push({ kind: 'room', id, label, changes });
   }
   const agentEntries = Object.entries(custom.agents).sort(

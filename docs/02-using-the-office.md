@@ -216,13 +216,13 @@ The dialog asks for:
 
 A **role** is a set of reusable instructions an agent starts with, such as Reviewer or Tester. The **Manage roles** button next to the field creates and removes them; saving under an existing name replaces that role. Roles are kept in this browser, at most 50.
 
-Press **Hire** (or `Cmd+Enter` / `Ctrl+Enter`). AI Office opens a **new terminal window** (Terminal.app on macOS, iTerm2 if that is the terminal you have open; on Linux the first of `x-terminal-emulator`, `gnome-terminal`, `konsole`, `xfce4-terminal`, `xterm`) running Claude Code in the project folder. You use that window like any other Claude Code session; the office follows it as usual.
+Press **Hire** (or `Cmd+Enter` / `Ctrl+Enter`). AI Office opens a **new terminal window** (Terminal.app on macOS, iTerm2 if that is the terminal you have open; on Linux the first of `x-terminal-emulator`, `gnome-terminal`, `konsole`, `xfce4-terminal`, `xterm`; on Windows a new console window, which is Windows Terminal when that is your default terminal) running Claude Code in the project folder. You use that window like any other Claude Code session; the office follows it as usual.
 
 Until the session starts, a person tagged **arriving…** walks in from the elevator and sits at the desk. When the session appears (usually a few seconds, up to 90 s) that same person becomes the agent, and a bubble says it has arrived. If nothing shows up in 90 s you get a notice: the terminal may be waiting for you (for example a "trust this folder" question).
 
 Good to know:
 
-- If the dialog says it could not open the terminal, on macOS allow AI Office's host app (your terminal or Node) to control Terminal under **System Settings → Privacy & Security → Automation**. If it says it cannot find `claude`, install Claude Code and check that `claude` works in a terminal (AI Office also looks in `~/.local/bin` and `~/.claude/local`).
+- If the dialog says it could not open the terminal, on macOS allow AI Office's host app (your terminal or Node) to control Terminal under **System Settings → Privacy & Security → Automation**. If it says it cannot find `claude`, install Claude Code and check that `claude` works in a terminal (AI Office also looks in `~/.local/bin` and `~/.claude/local`, and on Windows for `claude.exe` or an npm install's `claude.cmd`).
 - At most five agents can be hired per minute.
 - In **demo mode** nothing is launched: a simulated agent arrives instead. The feature only works when the page is opened on the computer that runs AI Office. See [Privacy and security](05-privacy-and-security.md#hiring-an-agent) for what it can launch.
 

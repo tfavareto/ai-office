@@ -36,7 +36,7 @@ Run one package with `npx vitest run --project server` (or `shared`, `web`, `plu
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs on every push to `main`, every pull request and on demand. It uses a matrix of **Ubuntu and macOS** with **Node 22 and 24**, and for each runs: `npm ci`, typecheck, lint, test, build, the validator tests and `npm run docs:check`. The workflow has read-only repository permissions.
+`.github/workflows/ci.yml` runs on every push to `main`, every pull request and on demand. It uses a matrix of **Ubuntu, macOS and Windows** with **Node 22 and 24**, and for each runs: `npm ci`, typecheck, lint, test, build, the validator tests and `npm run docs:check`. The Windows jobs are new and do not block a merge yet (`continue-on-error`); read their results before relying on Windows. The workflow has read-only repository permissions.
 
 ## Frame-rate measurements
 
@@ -90,7 +90,8 @@ If 3D feels slow, switch to 2D in **Settings**, set **Day and night** to **Day**
 
 **Platform**
 
-- **macOS and Linux only.** Windows is a non-goal. CI covers Ubuntu and macOS; the performance measurements above come from a single Mac and a single browser (Chromium), and were not repeated on Linux.
+- **One machine for performance.** CI covers Ubuntu, macOS and Windows; the performance measurements above come from a single Mac and a single browser (Chromium), and were not repeated on Linux or Windows.
+- **Windows: rules use POSIX paths.** Auto-answer rules with absolute paths (`/…`) are written for macOS and Linux; on Windows, keep rules to tools and commands, or answer requests in the inbox.
 - **Interface language:** English, Portuguese (Brazil) and Spanish. Text that comes from your own sessions is shown as written, and the plugin's status lines in Claude Code and the server's command-line messages are fixed Portuguese strings.
 - **Single user, single machine.** Browsers cannot sign in from another computer. At most 20 pages can stay connected at once.
 

@@ -1,0 +1,12 @@
+# Keep LF line endings on every system (Prettier checks for them, and the shell scripts need them).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff2 binary
+*.glb binary
+*.bin binary
+# Third-party assets stay byte for byte as they were shipped.
+packages/web/public/assets/** -text

@@ -18,6 +18,7 @@ import { UnquotableError, agentInstructions, buildLauncherScript } from './comma
 import { type FolderCheck, checkFolder, normalizeFolderInput } from './folder';
 import type { HireRegistry } from './registry';
 import { LaunchError, type TerminalLauncher } from './terminals';
+import { WINDOWS_LAUNCHER_FILE, buildWindowsLauncherScript } from './windows-launcher';
 
 /** A launcher nobody ran (the terminal never started it) is removed after this long. */
 export const LAUNCHER_LIFETIME_MS = 10 * 60_000;
@@ -43,6 +44,8 @@ export interface HireServiceDeps {
   launchLimiter: RateLimiter;
   /** Recomputes the office state, so a simulated hire shows up in the next snapshot. */
   refresh: () => void;
+  /** Decides the launcher kind: a Node.js module on Windows, a POSIX sh script elsewhere. This system by default. */
+  platform?: NodeJS.Platform;
 }
 
 interface LaunchInput {
@@ -146,7 +149,9 @@ export class HireService {
     const workDir = await mkdtemp(join(this.deps.tmpDir, 'ai-office-hire-'));
     const { request } = input;
     try {
-      const script = buildLauncherScript({
+      const windows = (this.deps.platform ?? process.platform) === 'win32';
+      const build = windows ? buildWindowsLauncherScript : buildLauncherScript;
+      const script = build({
         projectPath: input.projectPath,
         claudePath: input.claudePath,
         configDir: input.configDir,
@@ -157,7 +162,7 @@ export class HireService {
         locale: request.locale ?? 'pt-BR',
         workDir,
       });
-      const scriptPath = join(workDir, LAUNCHER_FILE);
+      const scriptPath = join(workDir, windows ? WINDOWS_LAUNCHER_FILE : LAUNCHER_FILE);
       await writeFile(scriptPath, script, { encoding: 'utf8', mode: 0o600 });
       const terminal = await this.deps.launcher.open(scriptPath);
       this.deps.log.debug(`Contratação: terminal aberto (${terminal})`);

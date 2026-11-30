@@ -21,6 +21,7 @@ import {
   type Project,
   type RecentSession,
   isTeamId,
+  lastSegment,
 } from '@ai-office/shared';
 import { locale, onLocaleChange, t, tm } from '../i18n';
 import { describeError } from '../net/backend';
@@ -708,8 +709,7 @@ export class App implements AppContext {
   async hireAgent(request: HireRequest): Promise<PendingHire> {
     if (!this.isLocal) throw new Error(localOnlyHint());
     const hire = await this.store.backend.hireAgent(request);
-    const project =
-      this.project(hire.projectId)?.name ?? hire.projectId.split('/').filter(Boolean).pop() ?? hire.projectId;
+    const project = this.project(hire.projectId)?.name ?? lastSegment(hire.projectId);
     this.cue('sent');
     this.flash('info', t('hire.toast.opened', { project }));
     this.announce(t('announce.hire.opened', { project }));

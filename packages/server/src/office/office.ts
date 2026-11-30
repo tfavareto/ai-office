@@ -19,6 +19,7 @@ import {
   fnv1a,
   msg,
   sourceText,
+  lastSegment,
 } from '@ai-office/shared';
 import type { ParsedLine } from '../claude/types';
 import type { SubagentMeta } from '../claude/paths';
@@ -329,7 +330,7 @@ export class Office {
         'info',
         msg('notice.arrived', {
           name: this.personOf(record, undefined).name,
-          project: projectId.split('/').pop() ?? projectId,
+          project: lastSegment(projectId),
         }),
         mainId,
         projectId,
@@ -357,7 +358,7 @@ export class Office {
     return [...present]
       .map((id): Project => ({
         id,
-        name: id.split('/').filter(Boolean).pop() ?? id,
+        name: lastSegment(id),
         path: id,
         seed: fnv1a(id),
         order: this.projectOrders.get(id) ?? 0,

@@ -8,14 +8,14 @@ Prefer to let an agent do it? Paste [prompt 01](prompts/01-install-and-run.md) i
 
 | Requirement | Details |
 | --- | --- |
-| Operating system | macOS or Linux. Windows is not supported. |
+| Operating system | macOS, Linux or Windows 10/11 (PowerShell, see [Windows](#windows-powershell)). |
 | Node.js | Version 22 or newer (`node --version`). |
 | npm | Comes with Node.js. |
 | git | To clone the repository. |
 | Claude Code | The CLI or the desktop app, used on the same computer. The plugin installer needs the `claude` command (see below). |
 | Browser | Any current browser on the same computer. 3D needs WebGL 2. |
 
-The plugin installer finds `claude` on your `PATH`. If it is not there, it tries `~/.local/bin/claude` and `~/.claude/local/claude`, the places the native Claude Code installer uses. Otherwise pass `--claude <path>`.
+The plugin installer finds `claude` on your `PATH`. If it is not there, it tries `~/.local/bin/claude` and `~/.claude/local/claude`, the places the native Claude Code installer uses (on Windows, `claude.exe` in the same folders, or the npm install's `claude.cmd`). Otherwise pass `--claude <path>`.
 
 ## Install from source
 
@@ -30,6 +30,26 @@ npm start
 `npm start` runs the server in the foreground and prints `AI Office em http://127.0.0.1:4848`. Open <http://127.0.0.1:4848> in your browser. The page loads from the server you just started; keep the terminal open, or see [run at login](#run-at-login) to start it automatically.
 
 If port 4848 is taken, start with another one: `AI_OFFICE_PORT=4900 npm start`. Prefer environment variables with `npm start`: flags do not pass through `npm start --`, so to use a flag run the bundle directly (`node packages/server/dist/index.js --port 4900`). See [configuration](04-configuration.md).
+
+### Windows (PowerShell)
+
+The same steps work in PowerShell (Windows PowerShell 5.1 or PowerShell 7). Install [Node.js 22 or newer](https://nodejs.org/) and [Git for Windows](https://git-scm.com/download/win) first, then:
+
+```powershell
+git clone https://github.com/tfavareto/ai-office.git
+cd ai-office
+npm install
+npm run build
+npm start
+```
+
+What differs from macOS and Linux:
+
+- **Environment variables** are set before the command, on their own line: `$env:AI_OFFICE_PORT = '4900'; npm start`. They last for that PowerShell window.
+- **curl.** In Windows PowerShell 5.1, `curl` is an alias of `Invoke-WebRequest`; type `curl.exe` for the real one (it ships with Windows 10 and 11).
+- **Paths.** `~` is your user folder (`C:\Users\<name>`), so the state directory is `C:\Users\<name>\.ai-office` and Claude Code's is `C:\Users\<name>\.claude`. In **Hire**, type a full path such as `C:\Users\<name>\code\app` (or `~\code\app`).
+- **Hire** opens a new console window (Windows Terminal when it is your default terminal) that runs Claude Code in the project folder.
+- If `npm install` fails on a script or execution policy error, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or use `npm.cmd` instead of `npm`.
 
 With no Claude Code session open, the page shows **No open sessions**. Start `claude` in any project folder and the room appears within a few seconds.
 
@@ -64,7 +84,7 @@ See [plugin](03-plugin.md#install-and-manage-the-plugin) for the manual commands
    curl -s http://127.0.0.1:4848/api/health
    ```
 
-   Expected output: `{"ok":true}`.
+   Expected output: `{"ok":true}`. On Windows type `curl.exe` (or `Invoke-RestMethod http://127.0.0.1:4848/api/health`, which prints `ok : True`).
 
 2. Plugin status for every account:
 
@@ -195,6 +215,22 @@ Logs: `journalctl --user -u ai-office -f`. Restart after an update: `systemctl -
 
 The user service starts when you log in. To start it at boot without a login session, run `loginctl enable-linger "$USER"`.
 
+### Windows: Task Scheduler
+
+In PowerShell, from the repository folder, create a task that starts the server when you sign in (the commands find the Node path and the folder themselves):
+
+```powershell
+$node = (Get-Command node).Source
+$dir = (Get-Location).Path
+$action = New-ScheduledTaskAction -Execute $node -Argument 'packages\server\dist\index.js' -WorkingDirectory $dir
+$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+$settings = New-ScheduledTaskSettingsSet -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit 0
+Register-ScheduledTask -TaskName 'AI Office' -Action $action -Trigger $trigger -Settings $settings
+Start-ScheduledTask -TaskName 'AI Office'
+```
+
+The server then runs in a console window of its own; keep it open (minimize it). To stop and remove the task: `Unregister-ScheduledTask -TaskName 'AI Office' -Confirm:$false`. Configuration goes in user environment variables (`[Environment]::SetEnvironmentVariable('AI_OFFICE_PORT', '4900', 'User')`), read the next time the task starts.
+
 To pass configuration to a service, add it to the unit (`Environment=AI_OFFICE_CLAUDE_DIRS=...` under `[Service]`) or to the plist (an `EnvironmentVariables` dictionary). See [configuration](04-configuration.md).
 
 [Prompt 02](prompts/02-run-at-login.md) creates and verifies these files for you.
@@ -204,7 +240,7 @@ To pass configuration to a service, add it to the unit (`Environment=AI_OFFICE_C
 Do these in order. The plugin step must come first because the installer lives in the repository folder.
 
 1. **Plugin.** From the repository folder: `npm run plugin:uninstall`. It removes the plugin and the `ai-office` marketplace from every detected account. Restart running Claude Code sessions.
-2. **Service.** If you set up run at login, stop and remove it: `launchctl bootout "gui/$(id -u)/com.ai-office.server"` and delete the plist (macOS), or `systemctl --user disable --now ai-office.service` and delete the unit (Linux).
+2. **Service.** If you set up run at login, stop and remove it: `launchctl bootout "gui/$(id -u)/com.ai-office.server"` and delete the plist (macOS), or `systemctl --user disable --now ai-office.service` and delete the unit (Linux), or `Unregister-ScheduledTask -TaskName 'AI Office'` (Windows).
 3. **State directory.** `~/.ai-office` holds the access token, agent names and the daily **My day** records. Delete it if you want a clean slate; it is recreated with a new token on the next start.
 4. **The folder.** Delete the clone.
 

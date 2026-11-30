@@ -1,11 +1,13 @@
 // Opening a terminal window that runs a launcher script. macOS drives Terminal.app (or iTerm2 when that is the terminal
 // the person has running) through `osascript`; Linux tries the usual emulators in order. Every program is started with
 // an argument array and no shell, and the only thing that ever reaches a terminal is `/bin/sh <our own script path>`.
+// Windows asks cmd.exe to `start` a new console window running `node <our own launcher module>`; the command line is
+// built here from two paths only (node and the launcher), which are checked for the characters cmd.exe would read.
 import { execFile, spawn } from 'node:child_process';
 import { hasControlCharacter } from '../util/text';
 import { shellQuote } from './command';
 import { type IsExecutable, isExecutableFile } from './claude-path';
-import { delimiter, isAbsolute, join } from 'node:path';
+import { delimiter, dirname, isAbsolute, join } from 'node:path';
 
 export type LaunchErrorCode = 'no-terminal' | 'terminal-failed' | 'unsupported-platform';
 
@@ -32,6 +34,11 @@ export interface ProcessRunner {
    * `graceMs`; rejects when it cannot start or exits with an error within that time.
    */
   startDetached(command: string, args: readonly string[], graceMs: number): Promise<void>;
+  /**
+   * Runs a program to completion with `commandLine` passed exactly as written (Windows: `cmd.exe /s /c "…"`). It is not
+   * hidden, so a window it starts shows up.
+   */
+  runVerbatim(command: string, commandLine: string, options: { cwd: string; timeoutMs: number }): Promise<void>;
 }
 
 export const systemRunner: ProcessRunner = {
@@ -57,6 +64,15 @@ export const systemRunner: ProcessRunner = {
         if (code === 0) resolve();
         else reject(new Error(`${command} exited with code ${String(code)}`));
       });
+    }),
+  runVerbatim: (command, commandLine, { cwd, timeoutMs }) =>
+    new Promise((resolve, reject) => {
+      execFile(
+        command,
+        [commandLine],
+        { cwd, timeout: timeoutMs, windowsVerbatimArguments: true, windowsHide: false },
+        (error) => (error === null ? resolve() : reject(error)),
+      );
     }),
 };
 
@@ -157,9 +173,28 @@ function findOnPath(command: string, env: NodeJS.ProcessEnv, isExecutable: IsExe
     .find((candidate) => isExecutable(candidate));
 }
 
+// ---- Windows -----------------------------------------------------------------------------------------------------------
+
+const WINDOW_TITLE = 'AI Office';
+const START_TIMEOUT_MS = 20_000;
+/** What cmd.exe would read inside a quoted path: quotes end it, `%` expands variables, control characters break it. */
+const CMD_UNSAFE = /["%\p{Cc}]/u;
+
+/**
+ * The `cmd.exe` command line that opens a new console window running `node <script>`. `/d` skips AutoRun commands,
+ * `/v:off` turns off `!` expansion and `/s` makes cmd.exe drop only the outer quotes, keeping the inner ones as written.
+ */
+export function windowsStartCommandLine(nodePath: string, scriptPath: string): string {
+  if (CMD_UNSAFE.test(nodePath) || CMD_UNSAFE.test(scriptPath))
+    throw new LaunchError('terminal-failed', 'A launcher path has a character cmd.exe would interpret');
+  return `/d /v:off /s /c "start "${WINDOW_TITLE}" "${nodePath}" "${scriptPath}""`;
+}
+
 export interface SystemLauncherDeps {
   platform: NodeJS.Platform;
   env: NodeJS.ProcessEnv;
+  /** The node that runs the Windows launcher module; the one running this server by default. */
+  nodePath?: string;
   runner?: ProcessRunner;
   isExecutable?: IsExecutable;
 }
@@ -177,6 +212,7 @@ export class SystemTerminalLauncher implements TerminalLauncher {
   async open(scriptPath: string): Promise<string> {
     if (this.deps.platform === 'darwin') return this.openOnMac(scriptPath);
     if (this.deps.platform === 'linux') return this.openOnLinux(scriptPath);
+    if (this.deps.platform === 'win32') return this.openOnWindows(scriptPath);
     throw new LaunchError('unsupported-platform', `Platform ${this.deps.platform} is not supported`);
   }
 
@@ -209,5 +245,20 @@ export class SystemTerminalLauncher implements TerminalLauncher {
       }
     }
     throw new LaunchError('terminal-failed', 'No terminal emulator could open a window');
+  }
+
+  private async openOnWindows(scriptPath: string): Promise<string> {
+    const commandLine = windowsStartCommandLine(this.deps.nodePath ?? process.execPath, scriptPath);
+    const cmd = this.deps.env.ComSpec ?? this.deps.env.COMSPEC ?? 'cmd.exe';
+    try {
+      // Started from the temp folder, not the launcher's own folder: Windows cannot delete a folder in use as a cwd.
+      await this.runner.runVerbatim(cmd, commandLine, {
+        cwd: dirname(dirname(scriptPath)),
+        timeoutMs: START_TIMEOUT_MS,
+      });
+    } catch (error) {
+      throw new LaunchError('terminal-failed', `cmd.exe start failed: ${String(error)}`);
+    }
+    return 'cmd';
   }
 }

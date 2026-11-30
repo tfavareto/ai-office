@@ -38,7 +38,7 @@ Você vê quem está trabalhando, quem precisa de você e quem está esperando u
 </p>
 
 <p align="center">
-  <strong>Claude Code</strong> CLI + desktop / <strong>Codex</strong> / várias contas / <strong>macOS + Linux</strong>
+  <strong>Claude Code</strong> CLI + desktop / <strong>Codex</strong> / várias contas / <strong>macOS + Linux + Windows</strong>
   <br />
   <strong>Pixel art 2D</strong> por padrão / <strong>3D</strong> opcional / 100% local
   <br />
@@ -204,7 +204,7 @@ O escritório também é o lugar onde o trabalho começa e continua andando, sem
 | **Ver todo o trabalho** | O **Quadro de tarefas** (`K`) ou o quadro branco da sala de reunião | As tarefas de cada agente em **Pendente**, **Em andamento** e **Concluído**; arrastar um cartão escreve uma mensagem ao agente, que você revisa antes de enviar |
 | **Parar de responder à mesma pergunta** | **Criar regra…** em qualquer pedido, ou **Configurações → Automação e personalização → Regras de aprovação** | Pedidos recorrentes (por exemplo, `npm test` num projeto) são respondidos na hora e registrados; comandos perigosos ou compostos sempre vêm até você |
 
-Contratar exige a página aberta neste computador e abre o seu terminal de costume (Terminal ou iTerm no macOS, o terminal do seu desktop no Linux). O [guia de uso](docs/02-using-the-office.md) detalha cada um, e o [guia do plugin](docs/03-plugin.md) explica como as regras respondem aos pedidos.
+Contratar exige a página aberta neste computador e abre o seu terminal de costume (Terminal ou iTerm no macOS, o terminal do seu desktop no Linux, uma nova janela de console no Windows). O [guia de uso](docs/02-using-the-office.md) detalha cada um, e o [guia do plugin](docs/03-plugin.md) explica como as regras respondem aos pedidos.
 
 <a id="insights"></a>
 
@@ -400,7 +400,7 @@ O texto que vem das suas próprias sessões (prompts, títulos de tarefas, coman
 | **Estilo** | ESLint e Prettier: `npm run lint` |
 | **Build** | Bundle web e bundle do servidor: `npm run build` |
 | **Documentação** | Todo link local, âncora e tradução do README verificados: `npm run docs:check` |
-| **Integração contínua** | Tudo isso em Ubuntu e macOS, Node.js 22 e 24 |
+| **Integração contínua** | Tudo isso em Ubuntu, macOS e Windows, Node.js 22 e 24 |
 
 Frame rate medido no app real com sessões ao vivo (4 agentes em 4 salas), 1440×900 com proporção de pixels 2×, vsync desligado para mostrar a folga:
 
@@ -409,7 +409,7 @@ Frame rate medido no app real com sessões ao vivo (4 agentes em 4 salas), 1440�
 | 2D | 427 fps | 385 fps |
 | 3D, qualidade máxima | 83 fps | 21 fps |
 
-A sua tela limita o que você enxerga (geralmente 60 fps). A cena noturna em 3D é a mais cara: o efeito de brilho com anti-aliasing em proporção de pixels 2× responde pela maior parte do custo. O [guia de validação](docs/06-validation.md) registra a máquina, o método e os limites conhecidos, como os valores de custo serem estimativas e o Windows não ser suportado.
+A sua tela limita o que você enxerga (geralmente 60 fps). A cena noturna em 3D é a mais cara: o efeito de brilho com anti-aliasing em proporção de pixels 2× responde pela maior parte do custo. O [guia de validação](docs/06-validation.md) registra a máquina, o método e os limites conhecidos, como os valores de custo serem estimativas e as medições de desempenho virem de um único Mac.
 
 <a id="repository"></a>
 

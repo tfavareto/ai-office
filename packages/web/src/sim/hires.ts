@@ -1,7 +1,7 @@
 // Agents being hired are drawn as placeholder people: a person walks in, sits at the chosen desk and waits there until
 // the real session shows up and takes the placeholder over. These helpers turn the snapshot's pending hires into what
 // the simulation needs (a placeholder agent, a room when the folder has none yet).
-import { type Agent, type PendingHire, type Project, fnv1a, pickName } from '@ai-office/shared';
+import { type Agent, type PendingHire, type Project, fnv1a, lastSegment, pickName } from '@ai-office/shared';
 
 const HIRE_AGENT_PREFIX = 'hire:';
 
@@ -48,7 +48,7 @@ export function withHireProjects(projects: readonly Project[], hires: readonly P
     known.add(hire.projectId);
     extra.push({
       id: hire.projectId,
-      name: hire.projectId.split('/').filter(Boolean).pop() ?? hire.projectId,
+      name: lastSegment(hire.projectId),
       path: hire.projectId,
       seed: fnv1a(hire.projectId),
       order: order++,

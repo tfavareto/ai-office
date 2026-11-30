@@ -1,7 +1,8 @@
 // Turns the command Codex recorded (an argv array or a string) into the text shown to the user.
 
-const SHELLS = new Set(['bash', 'zsh', 'sh', 'fish', 'dash']);
-const SHELL_FLAGS = new Set(['-c', '-lc', '-ic', '-lic', '-cl']);
+// Windows shells too: Codex there records `["powershell.exe", "-Command", "…"]` or `["cmd.exe", "/c", "…"]`.
+const SHELLS = new Set(['bash', 'zsh', 'sh', 'fish', 'dash', 'pwsh', 'powershell', 'cmd']);
+const SHELL_FLAGS = new Set(['-c', '-lc', '-ic', '-lic', '-cl', '-Command', '-command', '/c', '/C']);
 export const MAX_COMMAND_CHARS = 4000;
 
 function quote(arg: string): string {
@@ -9,7 +10,7 @@ function quote(arg: string): string {
 }
 
 function baseName(path: string): string {
-  return path.slice(path.lastIndexOf('/') + 1);
+  return path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1).replace(/\.exe$/i, '');
 }
 
 /** `["bash","-lc","npm test"]` -> `npm test`; other argv arrays are joined with shell quoting. */

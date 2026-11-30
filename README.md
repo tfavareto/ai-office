@@ -38,7 +38,7 @@ You see who is working, who needs you and who is waiting on a shell. You answer 
 </p>
 
 <p align="center">
-  <strong>Claude Code</strong> CLI + desktop / <strong>Codex</strong> / several accounts / <strong>macOS + Linux</strong>
+  <strong>Claude Code</strong> CLI + desktop / <strong>Codex</strong> / several accounts / <strong>macOS + Linux + Windows</strong>
   <br />
   <strong>2D pixel art</strong> by default / optional <strong>3D</strong> / 100% local
   <br />
@@ -204,7 +204,7 @@ The office is also where work starts and where you keep it moving, without hoppi
 | **See all the work** | The **Task board** (`K`) or the meeting-room whiteboard | Every agent's tasks in **Pending**, **In progress** and **Completed**; dragging a card writes a message to the agent, which you review before sending |
 | **Stop answering the same question** | **Create rule…** on any request, or **Settings → Automation and personalization → Approval rules** | Recurring requests (say, `npm test` in one project) are answered at once and logged; risky or compound commands always come to you |
 
-Hiring needs the page open on this computer and opens your usual terminal (Terminal or iTerm on macOS, your desktop terminal on Linux). The [user guide](docs/02-using-the-office.md) covers each one, and the [plugin guide](docs/03-plugin.md) explains how rules answer requests.
+Hiring needs the page open on this computer and opens your usual terminal (Terminal or iTerm on macOS, your desktop terminal on Linux, a new console window on Windows). The [user guide](docs/02-using-the-office.md) covers each one, and the [plugin guide](docs/03-plugin.md) explains how rules answer requests.
 
 <a id="insights"></a>
 
@@ -400,7 +400,7 @@ Text that comes from your own sessions (prompts, task titles, commands, file nam
 | **Style** | ESLint and Prettier: `npm run lint` |
 | **Build** | Web bundle and server bundle: `npm run build` |
 | **Documentation** | Every local link, anchor and README translation checked: `npm run docs:check` |
-| **Continuous integration** | All of the above on Ubuntu and macOS, Node.js 22 and 24 |
+| **Continuous integration** | All of the above on Ubuntu, macOS and Windows, Node.js 22 and 24 |
 
 Frame rate measured in the real app with live sessions (4 agents in 4 rooms), 1440×900 at 2× pixel ratio, vsync off to show the headroom:
 
@@ -409,7 +409,7 @@ Frame rate measured in the real app with live sessions (4 agents in 4 rooms), 14
 | 2D | 427 fps | 385 fps |
 | 3D, full quality | 83 fps | 21 fps |
 
-Your screen caps what you see (usually 60 fps). The 3D night scene is the expensive one: its glow pass with anti-aliasing at a 2× pixel ratio accounts for most of the cost. The [validation guide](docs/06-validation.md) records the machine, the method and the known limits, such as cost figures being estimates and Windows not being supported.
+Your screen caps what you see (usually 60 fps). The 3D night scene is the expensive one: its glow pass with anti-aliasing at a 2× pixel ratio accounts for most of the cost. The [validation guide](docs/06-validation.md) records the machine, the method and the known limits, such as cost figures being estimates and the performance numbers coming from a single Mac.
 
 <a id="repository"></a>
 

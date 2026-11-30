@@ -35,7 +35,7 @@ Per package, while iterating:
 | `web`     | `npx tsc -p packages/web --noEmit` | `npx vitest run --project web`     |
 | `plugins` | covered by `npm run lint`          | `npx vitest run --project plugins` |
 
-CI (`.github/workflows/ci.yml`) runs the same checks on Ubuntu and macOS with Node 22 and 24.
+CI (`.github/workflows/ci.yml`) runs the same checks on Ubuntu, macOS and Windows with Node 22 and 24.
 
 ## Ownership of the shared contract
 

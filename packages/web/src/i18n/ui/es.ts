@@ -711,7 +711,7 @@ export const uiEs: Readonly<Record<UiKey, string>> = {
     'No encontré una aplicación de terminal para abrir. Instala una (como gnome-terminal o xterm) e inténtalo de nuevo.',
   'hire.error.terminalFailed':
     'No se pudo abrir la terminal. En macOS, permite que AI Office controle Terminal en Ajustes del Sistema > Privacidad y seguridad > Automatización.',
-  'hire.error.unsupportedPlatform': 'Abrir la terminal solo funciona en macOS y Linux.',
+  'hire.error.unsupportedPlatform': 'Abrir la terminal solo funciona en macOS, Linux y Windows.',
   'hover.desk.title': 'Escritorio libre',
   'hover.desk.hint': 'Haz clic para contratar un agente aquí.',
   'announce.hire.opened': 'Terminal abierta en {project}. Esperando a que empiece la sesión.',
