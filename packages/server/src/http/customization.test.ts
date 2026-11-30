@@ -20,6 +20,9 @@ import {
   type FakeClaudeDir,
 } from '../test-helpers';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 let fake: FakeClaudeDir;
 let state: string;
 let web: string;
@@ -106,7 +109,7 @@ describe('customization endpoints', () => {
     expect((await document(await send('GET', '/api/customization'))).agents).toEqual({});
   });
 
-  test('keeps the document in customization.json with mode 0600', async () => {
+  test.skipIf(IS_WINDOWS)('keeps the document in customization.json with mode 0600', async () => {
     await boot();
     await send('PATCH', '/api/customization', { agents: { a: { name: 'Ana' } } });
     const path = join(state, 'customization.json');

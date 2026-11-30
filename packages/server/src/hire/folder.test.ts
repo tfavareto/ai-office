@@ -4,16 +4,19 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { makeTempDir, removeDir } from '../test-helpers';
 import { checkFolder, expandHome, normalizeFolderInput } from './folder';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 describe('normalizeFolderInput', () => {
   const home = '/home/ana';
 
-  test('accepts absolute paths and normalizes them', () => {
+  test.skipIf(IS_WINDOWS)('accepts absolute paths and normalizes them', () => {
     expect(normalizeFolderInput('/work/app/', home)).toBe('/work/app');
     expect(normalizeFolderInput('/work/app/../lib', home)).toBe('/work/lib');
     expect(normalizeFolderInput('  /work/app  ', home)).toBe('/work/app');
   });
 
-  test('expands a leading ~ to the home folder', () => {
+  test.skipIf(IS_WINDOWS)('expands a leading ~ to the home folder', () => {
     expect(expandHome('~', home)).toBe(home);
     expect(normalizeFolderInput('~/code/app', home)).toBe('/home/ana/code/app');
     expect(normalizeFolderInput('~other/app', home)).toBeUndefined();
@@ -60,7 +63,8 @@ describe('checkFolder', () => {
     expect(await checkFolder('some/dir', root)).toEqual({ ok: false, reason: 'not-absolute' });
   });
 
-  test.skipIf(process.getuid?.() === 0)('reports a directory that cannot be entered', async () => {
+  // chmod cannot lock a folder on Windows, and root can enter any folder.
+  test.skipIf(IS_WINDOWS || process.getuid?.() === 0)('reports a directory that cannot be entered', async () => {
     const locked = join(root, 'locked');
     await mkdir(locked);
     await chmod(locked, 0o000);

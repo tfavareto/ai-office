@@ -97,6 +97,9 @@ export class HireService {
 
   async hire(request: HireRequest): Promise<PendingHire> {
     const demo = this.deps.demo();
+    // A demo room id is a fixed POSIX-style path: keep it as written (on Windows, resolving it adds a drive letter).
+    const demoRoom = demo?.projects().find((project) => project.id === request.projectPath.trim())?.id;
+    if (demo !== undefined && demoRoom !== undefined) return this.hireDemo(demo, demoRoom, request);
     const requested = normalizeFolderInput(request.projectPath, this.deps.homeDir);
     if (requested === undefined) return fail(400, 'invalid-projectPath');
     if (demo !== undefined && this.simulates(requested)) return this.hireDemo(demo, requested, request);

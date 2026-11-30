@@ -12,6 +12,9 @@ import { readRecord } from './record';
 import { CodexSettingsStore } from './settings-store';
 import { readThreadNames } from './thread-names';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 describe('fileStarts', () => {
   const file = (path: string) => ({ path, op: 'update' as const, added: 1, removed: 0 });
   const pathOf = (path: string, cwd: string | undefined): unknown =>
@@ -110,7 +113,7 @@ describe('Codex homes', () => {
   });
   afterEach(() => removeDir(root));
 
-  test('CODEX_HOME wins over ~/.codex and the extra folders are added', () => {
+  test.skipIf(IS_WINDOWS)('CODEX_HOME wins over ~/.codex and the extra folders are added', () => {
     expect(codexDirs({ homeDir: '/h', envDir: undefined, extraDirs: [] })).toEqual(['/h/.codex']);
     expect(codexDirs({ homeDir: '/h', envDir: '/custom', extraDirs: ['/x', '/custom'] })).toEqual(['/custom', '/x']);
     expect(codexDirs({ homeDir: '/h', envDir: '', extraDirs: [] })).toEqual(['/h/.codex']);

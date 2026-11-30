@@ -55,6 +55,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Smoke test (start the server, load /api/health and the page)
+        run: npm run smoke
+
       - name: Test the docs validator
         run: node --test scripts/validate-docs.test.mjs
 

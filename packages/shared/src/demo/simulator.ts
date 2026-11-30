@@ -40,6 +40,7 @@ import { HireBook } from '../hires';
 import { HIRE_WINDOW_MS } from '../protocol';
 import { type Locale, type Msg, msg, sourceText } from '../i18n';
 import { pickName } from '../names';
+import { lastSegment } from '../team/sanitize';
 import {
   DEMO_ACCOUNTS,
   DEMO_ALL_ACCOUNTS,
@@ -390,8 +391,8 @@ class Simulator implements DemoSimulator {
   private specFor(project: string): DemoProjectSpec {
     const known = DEMO_PROJECTS.find((spec) => spec.name === project || spec.path === project);
     if (known !== undefined) return known;
-    const path = project.includes('/') ? project : `/Users/demo/projetos/${project}`;
-    const name = path.split('/').filter(Boolean).pop() ?? project;
+    const path = /[\\/]/.test(project) ? project : `/Users/demo/projetos/${project}`;
+    const name = lastSegment(path);
     return {
       name,
       path,

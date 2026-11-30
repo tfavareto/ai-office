@@ -30,7 +30,7 @@ import {
   statSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { delimiter, dirname, join, resolve, win32 } from 'node:path';
+import { dirname, join, posix, resolve, win32 } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -415,9 +415,9 @@ export function resolveClaudeCommand({
 }) {
   if (command !== 'claude') return command;
   if (platform === 'win32') return resolveClaudeOnWindows({ env, home, isExecutable }) ?? command;
-  const onPath = (env.PATH ?? '').split(delimiter).some((dir) => dir !== '' && isExecutable(join(dir, command)));
+  const onPath = (env.PATH ?? '').split(':').some((dir) => dir !== '' && isExecutable(posix.join(dir, command)));
   if (onPath) return command;
-  return CLAUDE_FALLBACKS.map((rel) => join(home, rel)).find((path) => isExecutable(path)) ?? command;
+  return CLAUDE_FALLBACKS.map((rel) => posix.join(home, rel)).find((path) => isExecutable(path)) ?? command;
 }
 
 /**

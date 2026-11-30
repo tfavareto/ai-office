@@ -5,6 +5,9 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { readToken, resolveTokenPath } from '../ai-office/hooks/lib.mjs';
 import { FakeOffice, TEST_TOKEN, closedPort, makeStateDir, runHookProcess } from './helpers';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 const OTHER_TOKEN = 'cd'.repeat(32);
 const permissionInput = {
   session_id: 's1',
@@ -15,7 +18,7 @@ const permissionInput = {
 const messageInput = { session_id: 's1', hook_event_name: 'PostToolUse', tool_name: 'Read' };
 
 describe('token lookup', () => {
-  test('prefers AI_OFFICE_STATE_DIR, falls back to ~/.ai-office and expands ~', () => {
+  test.skipIf(IS_WINDOWS)('prefers AI_OFFICE_STATE_DIR, falls back to ~/.ai-office and expands ~', () => {
     expect(resolveTokenPath({ AI_OFFICE_STATE_DIR: '/var/state' })).toBe('/var/state/token');
     expect(resolveTokenPath({ HOME: '/home/u' })).toBe('/home/u/.ai-office/token');
     expect(resolveTokenPath({ HOME: '/home/u', AI_OFFICE_STATE_DIR: '~/x' })).toBe('/home/u/x/token');

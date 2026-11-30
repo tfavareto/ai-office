@@ -45,7 +45,8 @@ async function boot(extraEnv: NodeJS.ProcessEnv = {}, claude: string | null = '/
   app = createApp(config, silentLogger, {
     pidAlive: () => true,
     version: '9.9.9',
-    hire: { launcher, resolveClaude: () => claude ?? undefined, tmpDir: tmp },
+    // The POSIX sh launcher is read below; the Windows one has its own tests (hire/windows-launcher.test.ts).
+    hire: { launcher, resolveClaude: () => claude ?? undefined, tmpDir: tmp, platform: 'linux' },
   });
   await app.start();
   base = `http://127.0.0.1:${port}`;

@@ -6,6 +6,9 @@ import { silentLogger } from '../log';
 import { makeTempDir, removeDir } from '../test-helpers';
 import { CUSTOMIZATION_FILE, CustomizationStore } from './store';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 let dir: string;
 beforeEach(async () => {
   dir = await makeTempDir();
@@ -26,7 +29,7 @@ describe('CustomizationStore', () => {
     expect(store.current).toEqual(emptyCustomization());
   });
 
-  test('saves a change atomically with mode 0600 and reads it back', async () => {
+  test.skipIf(IS_WINDOWS)('saves a change atomically with mode 0600 and reads it back', async () => {
     const store = make();
     const result = await store.patch({ agents: { 'a|s': { name: 'Rô', look: { outfit: 'teal' } } }, order: ['/p'] });
     expect(result.ok).toBe(true);

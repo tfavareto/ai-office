@@ -7,6 +7,9 @@ import { freePort } from '../test-helpers';
 import { TeamActionError } from './service';
 import { SECRET, cleanup, clock, host, member, node, people, rawSession, until } from './service-kit';
 
+// POSIX file modes, /bin/sh and POSIX paths do not exist on Windows; those checks run on macOS and Linux only.
+const IS_WINDOWS = process.platform === 'win32';
+
 afterEach(cleanup);
 
 vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
@@ -62,7 +65,7 @@ describe('hosting and joining over loopback', () => {
     expect(seen).toMatchObject({ online: true, paused: true, agents: [], rooms: [] });
   });
 
-  test('state files are private and the host keeps no member secret', async () => {
+  test.skipIf(IS_WINDOWS)('state files are private and the host keeps no member secret', async () => {
     const h = await host();
     await member(h);
 

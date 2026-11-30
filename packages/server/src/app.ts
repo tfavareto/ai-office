@@ -83,6 +83,8 @@ export interface AppOptions {
     resolveClaude?: () => string | undefined;
     /** Where private launcher folders are created. */
     tmpDir?: string;
+    /** Which launcher is written (sh script or Windows Node module); this system by default. */
+    platform?: NodeJS.Platform;
   };
 }
 
@@ -332,6 +334,7 @@ export function createApp(config: ServerConfig, log: Logger, options: AppOptions
     resolveClaude: options.hire?.resolveClaude ?? (() => resolveClaudeExecutable({ env, home: config.homeDir })),
     launchLimiter: new RateLimiter(HIRE_LAUNCH_LIMIT, HIRE_LAUNCH_WINDOW_MS, now),
     refresh,
+    ...(options.hire?.platform !== undefined ? { platform: options.hire.platform } : {}),
   });
 
   const team: TeamService = new TeamService({
