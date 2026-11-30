@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { silentLogger } from '../log';
 import { makeTempDir, removeDir } from '../test-helpers';
+import { fileStarts } from './calls';
 import { MAX_COMMAND_CHARS, commandText } from './command-text';
 import { type FakeCodexHome, THREAD, makeFakeCodex, sessionMeta, userMessage } from './fixtures';
 import { codexAccounts, codexDirs } from './home';
@@ -11,10 +12,29 @@ import { readRecord } from './record';
 import { CodexSettingsStore } from './settings-store';
 import { readThreadNames } from './thread-names';
 
+describe('fileStarts', () => {
+  const file = (path: string) => ({ path, op: 'update' as const, added: 1, removed: 0 });
+  const pathOf = (path: string, cwd: string | undefined): unknown =>
+    fileStarts('t', [file(path)], cwd)[0]?.input.file_path;
+
+  test('joins relative paths to the cwd with its own separator', () => {
+    expect(pathOf('src/a.ts', '/work/app/')).toBe('/work/app/src/a.ts');
+    expect(pathOf('./src/a.ts', '/work/app')).toBe('/work/app/src/a.ts');
+    expect(pathOf('src\\a.ts', 'C:\\work\\app')).toBe('C:\\work\\app\\src\\a.ts');
+  });
+
+  test('keeps absolute paths of every system as they are', () => {
+    for (const path of ['/etc/hosts', 'C:\\work\\a.ts', 'D:/work/a.ts', '\\\\server\\share\\a.ts'])
+      expect(pathOf(path, '/work/app')).toBe(path);
+  });
+});
+
 describe('commandText', () => {
   test.each([
     [['bash', '-lc', 'npm test && npm run lint'], 'npm test && npm run lint'],
     [['/bin/zsh', '-c', 'ls'], 'ls'],
+    [['C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe', '-Command', 'Get-ChildItem'], 'Get-ChildItem'],
+    [['cmd.exe', '/c', 'dir'], 'dir'],
     [['git', 'commit', '-m', 'a message'], "git commit -m 'a message'"],
     [['echo', "it's"], "echo 'it'\\''s'"],
     ['ls -la', 'ls -la'],

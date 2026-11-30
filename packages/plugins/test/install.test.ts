@@ -99,9 +99,15 @@ describe('resolveClaudeCommand', () => {
       paths.includes(path);
 
   test('keeps an explicit --claude command untouched', () => {
-    expect(resolveClaudeCommand({ command: '/opt/claude', env: { PATH: '' }, home, isExecutable: onDisk() })).toBe(
-      '/opt/claude',
-    );
+    expect(
+      resolveClaudeCommand({
+        command: '/opt/claude',
+        env: { PATH: '' },
+        home,
+        platform: 'linux',
+        isExecutable: onDisk(),
+      }),
+    ).toBe('/opt/claude');
   });
 
   test('uses the PATH lookup when claude is on PATH', () => {
@@ -111,6 +117,7 @@ describe('resolveClaudeCommand', () => {
         command: 'claude',
         env,
         home,
+        platform: 'linux',
         isExecutable: onDisk('/home/u/bin/claude', '/home/u/.local/bin/claude'),
       }),
     ).toBe('claude');
@@ -122,18 +129,49 @@ describe('resolveClaudeCommand', () => {
         command: 'claude',
         env: { PATH: '/usr/bin' },
         home,
+        platform: 'linux',
         isExecutable: onDisk('/home/u/.local/bin/claude'),
       }),
     ).toBe('/home/u/.local/bin/claude');
     expect(
-      resolveClaudeCommand({ command: 'claude', env: {}, home, isExecutable: onDisk('/home/u/.claude/local/claude') }),
+      resolveClaudeCommand({
+        command: 'claude',
+        env: {},
+        home,
+        platform: 'linux',
+        isExecutable: onDisk('/home/u/.claude/local/claude'),
+      }),
     ).toBe('/home/u/.claude/local/claude');
   });
 
   test('returns the bare command when nothing is found (the run reports the error)', () => {
-    expect(resolveClaudeCommand({ command: 'claude', env: { PATH: '/usr/bin' }, home, isExecutable: onDisk() })).toBe(
-      'claude',
-    );
+    expect(
+      resolveClaudeCommand({
+        command: 'claude',
+        env: { PATH: '/usr/bin' },
+        home,
+        platform: 'linux',
+        isExecutable: onDisk(),
+      }),
+    ).toBe('claude');
+  });
+
+  test('on Windows, finds claude.exe or the entry point behind an npm claude.cmd shim', () => {
+    const npm = 'C:\\Users\\u\\AppData\\Roaming\\npm';
+    const entry = `${npm}\\node_modules\\@anthropic-ai\\claude-code\\cli.js`;
+    const win = (env: NodeJS.ProcessEnv, ...paths: string[]) =>
+      resolveClaudeCommand({
+        command: 'claude',
+        env,
+        home: 'C:\\Users\\u',
+        platform: 'win32',
+        isExecutable: onDisk(...paths),
+      });
+
+    expect(win({ Path: 'C:\\Tools' }, 'C:\\Tools\\claude.exe')).toBe('C:\\Tools\\claude.exe');
+    expect(win({ Path: npm }, `${npm}\\claude.cmd`, entry)).toBe(entry);
+    expect(win({ Path: '' }, 'C:\\Users\\u\\.local\\bin\\claude.exe')).toBe('C:\\Users\\u\\.local\\bin\\claude.exe');
+    expect(win({ Path: '' })).toBe('claude');
   });
 });
 

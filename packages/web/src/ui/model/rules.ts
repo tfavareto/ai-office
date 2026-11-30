@@ -10,6 +10,7 @@ import {
   type RuleMatcher,
   type RuleMatcherKind,
   matcherKindsFor,
+  lastSegment,
 } from '@ai-office/shared';
 import type { TextKey } from '../../i18n';
 
@@ -177,7 +178,7 @@ export function filterLog(entries: readonly AutoDecision[], filter: LogFilter): 
 
 /** Last folder of a project path, for compact scope labels. */
 export function folderName(path: string): string {
-  return path.split('/').filter(Boolean).pop() ?? path;
+  return lastSegment(path);
 }
 
 export function sortRules(rules: readonly Rule[]): Rule[] {

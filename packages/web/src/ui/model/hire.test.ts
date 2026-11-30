@@ -164,13 +164,19 @@ describe('defaultAccountId', () => {
 });
 
 describe('localPathProblem', () => {
-  it.each(['/work/app', '~', '~/code', '  /work/app  ', ''])('accepts %j', (path) => {
-    expect(localPathProblem(path)).toBeNull();
-  });
+  it.each(['/work/app', '~', '~/code', '  /work/app  ', '', 'C:\\work', 'D:/work/app', '\\\\server\\share', '~\\code'])(
+    'accepts %j',
+    (path) => {
+      expect(localPathProblem(path)).toBeNull();
+    },
+  );
 
-  it.each(['work/app', './app', '../app', 'C:\\work', '~other/app'])('flags %j as not absolute', (path) => {
-    expect(localPathProblem(path)).toBe('not-absolute');
-  });
+  it.each(['work/app', './app', '../app', 'C:work', 'C:', '.\\app', '~other/app'])(
+    'flags %j as not absolute',
+    (path) => {
+      expect(localPathProblem(path)).toBe('not-absolute');
+    },
+  );
 });
 
 describe('buildHireRequest', () => {

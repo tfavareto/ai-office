@@ -38,7 +38,7 @@ Ves quién está trabajando, quién te necesita y quién espera un comando en el
 </p>
 
 <p align="center">
-  <strong>Claude Code</strong> CLI + desktop / <strong>Codex</strong> / varias cuentas / <strong>macOS + Linux</strong>
+  <strong>Claude Code</strong> CLI + desktop / <strong>Codex</strong> / varias cuentas / <strong>macOS + Linux + Windows</strong>
   <br />
   <strong>Pixel art 2D</strong> por defecto / <strong>3D</strong> opcional / 100% local
   <br />
@@ -204,7 +204,7 @@ La oficina es también el lugar donde empieza el trabajo y donde lo mantienes en
 | **Ver todo el trabajo** | El **Tablero de tareas** (`K`) o la pizarra de la sala de reuniones | Las tareas de cada agente en **Pendiente**, **En curso** y **Completada**; arrastrar una tarjeta escribe un mensaje al agente, que revisas antes de enviarlo |
 | **Dejar de responder la misma pregunta** | **Crear regla…** en cualquier solicitud, o **Configuración → Automatización y personalización → Reglas de aprobación** | Las solicitudes recurrentes (por ejemplo, `npm test` en un proyecto) se responden al instante y quedan registradas; los comandos peligrosos o compuestos siempre te llegan a ti |
 
-Contratar requiere tener la página abierta en este computador y abre tu terminal de siempre (Terminal o iTerm en macOS, el terminal de tu escritorio en Linux). La [guía de uso](docs/02-using-the-office.md) detalla cada una, y la [guía del plugin](docs/03-plugin.md) explica cómo las reglas responden a las solicitudes.
+Contratar requiere tener la página abierta en este computador y abre tu terminal de siempre (Terminal o iTerm en macOS, el terminal de tu escritorio en Linux, una nueva ventana de consola en Windows). La [guía de uso](docs/02-using-the-office.md) detalla cada una, y la [guía del plugin](docs/03-plugin.md) explica cómo las reglas responden a las solicitudes.
 
 <a id="insights"></a>
 
@@ -400,7 +400,7 @@ El texto que viene de tus propias sesiones (prompts, títulos de tareas, comando
 | **Estilo** | ESLint y Prettier: `npm run lint` |
 | **Build** | Bundle web y bundle del servidor: `npm run build` |
 | **Documentación** | Todo enlace local, ancla y traducción del README verificados: `npm run docs:check` |
-| **Integración continua** | Todo lo anterior en Ubuntu y macOS, Node.js 22 y 24 |
+| **Integración continua** | Todo lo anterior en Ubuntu, macOS y Windows, Node.js 22 y 24 |
 
 Frame rate medido en la app real con sesiones en vivo (4 agentes en 4 salas), 1440×900 con relación de píxeles 2×, vsync desactivado para mostrar el margen:
 
@@ -409,7 +409,7 @@ Frame rate medido en la app real con sesiones en vivo (4 agentes en 4 salas), 14
 | 2D | 427 fps | 385 fps |
 | 3D, calidad máxima | 83 fps | 21 fps |
 
-Tu pantalla limita lo que ves (normalmente 60 fps). La escena nocturna en 3D es la más costosa: su efecto de brillo con anti-aliasing a relación de píxeles 2× explica la mayor parte del costo. La [guía de validación](docs/06-validation.md) registra la máquina, el método y los límites conocidos, como que las cifras de costo son estimaciones y que Windows no es compatible.
+Tu pantalla limita lo que ves (normalmente 60 fps). La escena nocturna en 3D es la más costosa: su efecto de brillo con anti-aliasing a relación de píxeles 2× explica la mayor parte del costo. La [guía de validación](docs/06-validation.md) registra la máquina, el método y los límites conocidos, como que las cifras de costo son estimaciones y que las mediciones de rendimiento vienen de un solo Mac.
 
 <a id="repository"></a>
 

@@ -22,9 +22,13 @@ export const MAX_OUTPUT_CHARS = 8192;
 const SHELL_TOOLS: ReadonlySet<string> = new Set(['shell', 'container.exec', 'shell_command', 'local_shell', 'exec']);
 const PLAN_STATUSES: ReadonlySet<string> = new Set(['pending', 'in_progress', 'completed']);
 
+/** `/…`, `C:\…`, `C:/…` or `\\server\…`. */
+const ABSOLUTE_PATH = /^(?:\/|[A-Za-z]:[\\/]|\\\\)/;
+
 function absolute(path: string, cwd: string | undefined): string {
-  if (path.startsWith('/') || cwd === undefined || cwd.length === 0) return path;
-  return `${cwd.replace(/\/+$/, '')}/${path.replace(/^\.\//, '')}`;
+  if (ABSOLUTE_PATH.test(path) || cwd === undefined || cwd.length === 0) return path;
+  const separator = cwd.includes('\\') && !cwd.includes('/') ? '\\' : '/';
+  return `${cwd.replace(/[\\/]+$/, '')}${separator}${path.replace(/^\.[\\/]/, '')}`;
 }
 
 export function bash(id: string, command: string | undefined): ToolStart | undefined {

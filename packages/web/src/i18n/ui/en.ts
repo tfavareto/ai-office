@@ -706,7 +706,7 @@ export const uiEn: Readonly<Record<UiKey, string>> = {
     'No terminal app was found to open. Install one (such as gnome-terminal or xterm) and try again.',
   'hire.error.terminalFailed':
     'Could not open the terminal. On macOS, allow AI Office to control Terminal in System Settings > Privacy & Security > Automation.',
-  'hire.error.unsupportedPlatform': 'Opening the terminal only works on macOS and Linux.',
+  'hire.error.unsupportedPlatform': 'Opening the terminal only works on macOS, Linux and Windows.',
   'hover.desk.title': 'Free desk',
   'hover.desk.hint': 'Click to hire an agent here.',
   'announce.hire.opened': 'Terminal opened in {project}. Waiting for the session to start.',

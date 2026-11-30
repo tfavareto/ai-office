@@ -9,6 +9,7 @@ import {
   linuxArguments,
   terminalAppScript,
   terminalCommand,
+  windowsStartCommandLine,
 } from './terminals';
 
 const SCRIPT = '/var/folders/x/T/ai-office-hire-AbC123/launch.sh';
@@ -18,12 +19,19 @@ interface Call {
   args: readonly string[];
 }
 
+interface VerbatimCall {
+  command: string;
+  commandLine: string;
+  cwd: string;
+}
+
 /** A runner that records what would have been started and answers like osascript or a terminal emulator would. */
 function fakeRunner(
   options: { running?: readonly string[]; failOsascript?: boolean; failing?: readonly string[] } = {},
-): { runner: ProcessRunner; runs: Call[]; starts: Call[] } {
+): { runner: ProcessRunner; runs: Call[]; starts: Call[]; verbatim: VerbatimCall[] } {
   const runs: Call[] = [];
   const starts: Call[] = [];
+  const verbatim: VerbatimCall[] = [];
   const runner: ProcessRunner = {
     run: async (command, args) => {
       runs.push({ command, args });
@@ -37,8 +45,12 @@ function fakeRunner(
       starts.push({ command, args });
       if (options.failing?.includes(command)) throw new Error('no display');
     },
+    runVerbatim: async (command, commandLine, { cwd }) => {
+      verbatim.push({ command, commandLine, cwd });
+      if (options.failing?.includes(command)) throw new Error('cannot start');
+    },
   };
-  return { runner, runs, starts };
+  return { runner, runs, starts, verbatim };
 }
 
 describe('AppleScript builders', () => {
@@ -162,10 +174,57 @@ describe('SystemTerminalLauncher on Linux', () => {
   });
 });
 
+describe('SystemTerminalLauncher on Windows', () => {
+  const NODE = 'C:\\Program Files\\nodejs\\node.exe';
+  const LAUNCHER = 'C:\\Users\\Ana Lu\\AppData\\Local\\Temp\\ai-office-hire-AbC123\\launch.mjs';
+
+  test('the cmd.exe command line starts a new window running node on our launcher, every path quoted', () => {
+    expect(windowsStartCommandLine(NODE, LAUNCHER)).toBe(`/d /v:off /s /c "start "AI Office" "${NODE}" "${LAUNCHER}""`);
+  });
+
+  test('refuses paths with characters cmd.exe would interpret, even inside quotes', () => {
+    for (const bad of ['C:\\Users\\a"b\\launch.mjs', 'C:\\%TEMP%\\launch.mjs', 'C:\\a\nb\\launch.mjs'])
+      expect(() => windowsStartCommandLine(NODE, bad)).toThrow(LaunchError);
+  });
+
+  test('characters that only matter outside quotes are kept as they are', () => {
+    expect(windowsStartCommandLine(NODE, 'C:\\R&D (x)\\launch.mjs')).toContain('"C:\\R&D (x)\\launch.mjs"');
+  });
+
+  test('runs ComSpec from the temp folder, not from the launcher folder it must delete', async () => {
+    const { runner, verbatim } = fakeRunner();
+    const script = '/tmp/ai-office-hire-AbC123/launch.mjs';
+
+    const used = await new SystemTerminalLauncher({
+      platform: 'win32',
+      env: { ComSpec: 'C:\\Windows\\system32\\cmd.exe' },
+      nodePath: NODE,
+      runner,
+    }).open(script);
+
+    expect(used).toBe('cmd');
+    expect(verbatim).toEqual([
+      {
+        command: 'C:\\Windows\\system32\\cmd.exe',
+        commandLine: windowsStartCommandLine(NODE, script),
+        cwd: '/tmp',
+      },
+    ]);
+  });
+
+  test('reports a failure to start the window', async () => {
+    const { runner } = fakeRunner({ failing: ['cmd.exe'] });
+
+    await expect(
+      new SystemTerminalLauncher({ platform: 'win32', env: {}, nodePath: NODE, runner }).open('/tmp/x/launch.mjs'),
+    ).rejects.toMatchObject({ code: 'terminal-failed' });
+  });
+});
+
 describe('SystemTerminalLauncher elsewhere', () => {
   test('is not supported on other platforms', async () => {
     await expect(
-      new SystemTerminalLauncher({ platform: 'win32', env: {}, runner: fakeRunner().runner }).open(SCRIPT),
+      new SystemTerminalLauncher({ platform: 'freebsd', env: {}, runner: fakeRunner().runner }).open(SCRIPT),
     ).rejects.toMatchObject({ code: 'unsupported-platform' });
   });
 });

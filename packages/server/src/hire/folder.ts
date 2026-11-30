@@ -6,10 +6,10 @@ import { hasControlCharacter } from '../util/text';
 
 export type FolderCheck = { ok: true; path: string; realPath: string } | { ok: false; reason: HireCheckReason };
 
-/** `~` and `~/…` mean the home folder (people type them in the path field). */
+/** `~`, `~/…` and (on Windows) `~\…` mean the home folder (people type them in the path field). */
 export function expandHome(input: string, home: string): string {
   if (input === '~') return home;
-  return input.startsWith('~/') ? join(home, input.slice(2)) : input;
+  return input.startsWith('~/') || input.startsWith('~\\') ? join(home, input.slice(2)) : input;
 }
 
 /** Syntax only: an absolute path without control characters, within the size limit. Returns the normalized path. */

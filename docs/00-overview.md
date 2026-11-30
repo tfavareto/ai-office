@@ -59,7 +59,6 @@ Where the registry (`<config dir>/sessions/<pid>.json`) is missing for an accoun
 - Not a remote or multi-user dashboard. Browsers cannot sign in from another machine.
 - Not an editor and not a way to run arbitrary commands. The only way to talk to an agent is the message feature, which delivers text through the plugin's hooks.
 - Not a billing tool. Costs are estimates computed from public list prices.
-- Not for Windows. macOS and Linux are the supported platforms.
 
 ## Next
 

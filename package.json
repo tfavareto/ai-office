@@ -16,7 +16,7 @@
     "packages/plugins"
   ],
   "scripts": {
-    "dev": "npm run dev -w @ai-office/server & npm run dev -w @ai-office/web",
+    "dev": "node scripts/dev.mjs",
     "build": "npm run build -w @ai-office/web && npm run build -w @ai-office/server",
     "start": "npm run start -w @ai-office/server",
     "test": "vitest run",

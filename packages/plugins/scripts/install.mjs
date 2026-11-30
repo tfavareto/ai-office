@@ -30,7 +30,7 @@ import {
   statSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { delimiter, dirname, join, resolve } from 'node:path';
+import { delimiter, dirname, join, resolve, win32 } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -114,7 +114,7 @@ export function parseCliArgs(argv) {
  */
 function resolveDir(dir, home, cwd) {
   if (dir === '~') return home;
-  if (dir.startsWith('~/')) return join(home, dir.slice(2));
+  if (dir.startsWith('~/') || dir.startsWith('~\\')) return join(home, dir.slice(2));
   return resolve(cwd, dir);
 }
 
@@ -324,7 +324,9 @@ export function describeStatus(state, pluginVersion) {
 
 /** @type {Runner} */
 export const spawnRunner = (command, args, env) => {
-  const result = spawnSync(command, args, {
+  // Claude Code's npm entry point (Windows, see resolveClaudeCommand) runs with this same node.
+  const viaNode = /\.[cm]?js$/i.test(command);
+  const result = spawnSync(viaNode ? process.execPath : command, viaNode ? [command, ...args] : args, {
     env,
     encoding: 'utf8',
     timeout: COMMAND_TIMEOUT_MS,
@@ -380,6 +382,10 @@ function defaultDeps() {
 
 /** Where the native Claude Code installer puts the CLI (often missing from PATH in GUI-launched shells). */
 const CLAUDE_FALLBACKS = ['.local/bin/claude', '.claude/local/claude'];
+const WINDOWS_CLAUDE_FALLBACKS = ['.local\\bin\\claude.exe', '.claude\\local\\claude.exe'];
+/** Where npm keeps Claude Code relative to its `claude.cmd` shim (Windows), and what it may start: JS or a binary. */
+const NPM_CLAUDE_PACKAGE = 'node_modules\\@anthropic-ai\\claude-code';
+const NPM_CLAUDE_ENTRIES = ['cli.js', 'bin\\claude.exe', 'claude.exe'];
 
 /** @param {string} path */
 const isExecutableFile = (path) => {
@@ -395,14 +401,42 @@ const isExecutableFile = (path) => {
 /**
  * The `claude` command to run: an explicit `--claude` is kept; the default `claude` is used when it is on PATH,
  * otherwise the first native install location that exists.
- * @param {{ command: string, env: NodeJS.ProcessEnv, home: string, isExecutable?: (path: string) => boolean }} options
+ * On Windows, `claude.exe` is looked up the same way; an npm install (a `claude.cmd` shim, which cannot be started
+ * without a shell) resolves to its `cli.js` entry point, which the runner starts with this node.
+ * @param {{ command: string, env: NodeJS.ProcessEnv, home: string, platform?: NodeJS.Platform, isExecutable?: (path: string) => boolean }} options
  * @returns {string}
  */
-export function resolveClaudeCommand({ command, env, home, isExecutable = isExecutableFile }) {
+export function resolveClaudeCommand({
+  command,
+  env,
+  home,
+  platform = process.platform,
+  isExecutable = isExecutableFile,
+}) {
   if (command !== 'claude') return command;
+  if (platform === 'win32') return resolveClaudeOnWindows({ env, home, isExecutable }) ?? command;
   const onPath = (env.PATH ?? '').split(delimiter).some((dir) => dir !== '' && isExecutable(join(dir, command)));
   if (onPath) return command;
   return CLAUDE_FALLBACKS.map((rel) => join(home, rel)).find((path) => isExecutable(path)) ?? command;
+}
+
+/**
+ * @param {{ env: NodeJS.ProcessEnv, home: string, isExecutable: (path: string) => boolean }} options
+ * @returns {string | undefined}
+ */
+function resolveClaudeOnWindows({ env, home, isExecutable }) {
+  const dirs = (env.PATH ?? env.Path ?? '').split(';').filter((dir) => dir !== '' && win32.isAbsolute(dir));
+  if (env.APPDATA) dirs.push(win32.join(env.APPDATA, 'npm'));
+  for (const dir of dirs) {
+    const exe = win32.join(dir, 'claude.exe');
+    if (isExecutable(exe)) return exe;
+    if (!isExecutable(win32.join(dir, 'claude.cmd'))) continue;
+    const entry = NPM_CLAUDE_ENTRIES.map((name) => win32.join(dir, NPM_CLAUDE_PACKAGE, name)).find((path) =>
+      isExecutable(path),
+    );
+    if (entry) return entry;
+  }
+  return WINDOWS_CLAUDE_FALLBACKS.map((rel) => win32.join(home, rel)).find((path) => isExecutable(path));
 }
 
 /** Raised when the `claude` executable cannot be started. */

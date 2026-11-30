@@ -9,7 +9,7 @@ a form agents can follow.
 ## Requirements
 
 - Node.js 22 or newer and npm.
-- macOS or Linux. Windows is not a target.
+- macOS, Linux or Windows (PowerShell).
 - Claude Code on the same machine if you want to see real sessions or work on the plugin. You do not need it to develop:
   demo mode simulates agents.
 
@@ -44,7 +44,7 @@ npm run build
 npm run docs:check
 ```
 
-CI runs the same commands on Ubuntu and macOS with Node 22 and 24. `npm run docs:test` tests the docs validator itself.
+CI runs the same commands on Ubuntu, macOS and Windows with Node 22 and 24. `npm run docs:test` tests the docs validator itself.
 Every logic change needs tests (Vitest, Arrange-Act-Assert).
 
 ## Commit style

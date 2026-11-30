@@ -79,7 +79,7 @@ function isTruthy(raw: string | undefined): boolean {
 
 function expandHome(path: string, home: string): string {
   if (path === '~') return home;
-  if (path.startsWith('~/')) return join(home, path.slice(2));
+  if (path.startsWith('~/') || path.startsWith('~\\')) return join(home, path.slice(2));
   return isAbsolute(path) ? path : resolve(path);
 }
 

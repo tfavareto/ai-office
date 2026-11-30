@@ -90,11 +90,14 @@ export function defaultAccountId(
   return here?.accountId ?? accounts.find((account) => account.isDefault === true)?.id ?? accounts[0]?.id ?? '';
 }
 
+/** An absolute path on macOS and Linux (`/…`) or Windows (`C:\…`, `C:/…`, `\\server\share`), or the home folder (`~`). */
+const ABSOLUTE_OR_HOME = /^(?:\/|[A-Za-z]:[\\/]|\\\\|~$|~[\\/])/;
+
 /** Quick check while typing, before asking the server: the server only takes absolute paths (and `~`). */
 export function localPathProblem(path: string): HireCheckReason | null {
   const trimmed = path.trim();
   if (trimmed === '') return null;
-  return trimmed.startsWith('/') || trimmed === '~' || trimmed.startsWith('~/') ? null : 'not-absolute';
+  return ABSOLUTE_OR_HOME.test(trimmed) ? null : 'not-absolute';
 }
 
 export function promptTooLong(prompt: string): boolean {

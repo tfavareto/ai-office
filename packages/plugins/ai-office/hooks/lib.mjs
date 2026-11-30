@@ -94,7 +94,7 @@ export function resolveTokenPath(env) {
     typeof env.AI_OFFICE_STATE_DIR === 'string' && env.AI_OFFICE_STATE_DIR !== ''
       ? env.AI_OFFICE_STATE_DIR
       : join(home, '.ai-office');
-  const expanded = dir === '~' ? home : dir.startsWith('~/') ? join(home, dir.slice(2)) : dir;
+  const expanded = dir === '~' ? home : dir.startsWith('~/') || dir.startsWith('~\\') ? join(home, dir.slice(2)) : dir;
   return join(expanded, TOKEN_FILE_NAME);
 }
 

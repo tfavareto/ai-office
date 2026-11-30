@@ -707,7 +707,7 @@ export const uiPtBR = {
     'Não encontrei um aplicativo de terminal para abrir. Instale um (como o gnome-terminal ou o xterm) e tente de novo.',
   'hire.error.terminalFailed':
     'Não foi possível abrir o terminal. No macOS, permita que o AI Office controle o Terminal em Ajustes do Sistema > Privacidade e Segurança > Automação.',
-  'hire.error.unsupportedPlatform': 'Abrir o terminal só funciona no macOS e no Linux.',
+  'hire.error.unsupportedPlatform': 'Abrir o terminal só funciona no macOS, no Linux e no Windows.',
   'hover.desk.title': 'Mesa livre',
   'hover.desk.hint': 'Clique para contratar um agente aqui.',
   'announce.hire.opened': 'Terminal aberto em {project}. Aguardando a sessão começar.',

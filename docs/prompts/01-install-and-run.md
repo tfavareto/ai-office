@@ -23,15 +23,15 @@ Read https://raw.githubusercontent.com/tfavareto/ai-office/main/docs/prompts/01-
 ```markdown
 # Task: install and run AI Office on this computer
 
-You are an agent with terminal access on the user's computer (macOS or Linux). Install AI Office from https://github.com/tfavareto/ai-office, start it, connect its Claude Code plugin and open it in the browser. Work step by step, run the checks, and finish with the report at the end.
+You are an agent with terminal access on the user's computer (macOS, Linux or Windows). Install AI Office from https://github.com/tfavareto/ai-office, start it, connect its Claude Code plugin and open it in the browser. Work step by step, run the checks, and finish with the report at the end.
 
 ## Authorization and limits
 
 You are authorized to:
-- run read-only checks (versions, `command -v`, `ls`, `lsof`, `curl` to 127.0.0.1);
+- run read-only checks (versions, `command -v` or `Get-Command`, `ls`, `lsof` or `Get-NetTCPConnection`, `curl` or `Invoke-RestMethod` to 127.0.0.1);
 - `git clone` https://github.com/tfavareto/ai-office.git into the directory the user confirms;
 - run `npm install` and `npm run build` inside that clone;
-- create `~/.ai-office` (mode 700) and start the AI Office server in the background with its output in `~/.ai-office/server.log`;
+- create `~/.ai-office` (mode 700 on macOS and Linux) and start the AI Office server in the background with its output in `~/.ai-office/server.log`;
 - run `npm run plugin:install` and `npm run plugin:status` inside the clone (this calls the `claude plugin` command);
 - open `http://127.0.0.1:4848` in the default browser.
 
@@ -46,13 +46,15 @@ Secrets: never print, copy, summarize or ask for the contents of `~/.ai-office/t
 
 If a step fails, stop, show the last relevant lines of the error and say what you propose. Do not improvise destructive workarounds.
 
+On Windows, use PowerShell and the Windows commands given in each step (`~` is `$HOME`, which is `C:\Users\<name>`).
+
 ## Steps
 
 1. Check the platform and tools.
-   - `uname -s` must be `Darwin` or `Linux`. Otherwise stop: Windows is not supported.
+   - macOS and Linux: `uname -s` prints `Darwin` or `Linux`. Windows: PowerShell's `$IsWindows` is `True` (Windows PowerShell 5.1 has no `$IsWindows`; `$env:OS` is `Windows_NT` there). Any other system: stop.
    - `node --version` must be v22 or newer. If it is older or missing, stop and tell the user to install a current Node.js with their usual tool; do not install it yourself.
    - Run `npm --version` and `git --version`.
-   - Find the Claude Code CLI: `command -v claude`, then `claude --version`. If it is not on PATH, test `~/.local/bin/claude` and `~/.claude/local/claude` with `test -x`. Remember the path you find; you will pass it to the installer with `--claude <path>`. If there is no CLI at all, continue up to step 7, skip step 8, and say so in the report.
+   - Find the Claude Code CLI: `command -v claude` (Windows: `Get-Command claude`), then `claude --version`. If it is not on PATH, test `~/.local/bin/claude` and `~/.claude/local/claude` with `test -x` (Windows: `Test-Path $HOME\.local\bin\claude.exe`). Remember the path you find; you will pass it to the installer with `--claude <path>`. If there is no CLI at all, continue up to step 7, skip step 8, and say so in the report.
 
 2. Choose the install directory.
    - Propose `~/ai-office` and wait for the user to confirm or give another path.
@@ -66,16 +68,17 @@ If a step fails, stop, show the last relevant lines of the error and say what yo
    Both must succeed. After a failure show the last 30 lines and stop.
 
 5. Check the port.
-   - `lsof -nP -iTCP:4848 -sTCP:LISTEN` (on Linux without lsof: `ss -ltn 'sport = :4848'`).
-   - If something listens, run `curl -s -m 3 http://127.0.0.1:4848/api/health`. If it answers `{"ok":true}` an AI Office is already running: ask whether to keep using it (skip step 6) or stop. If it is some other program, ask the user to choose a free port. For a different port `<port>`, start the server in step 6 with `AI_OFFICE_PORT=<port>` and tell the user that Claude Code sessions need `AI_OFFICE_PORT=<port>` in their environment for the hooks to find the server.
+   - `lsof -nP -iTCP:4848 -sTCP:LISTEN` (on Linux without lsof: `ss -ltn 'sport = :4848'`; Windows: `Get-NetTCPConnection -LocalPort 4848 -State Listen -ErrorAction SilentlyContinue`).
+   - If something listens, run `curl -s -m 3 http://127.0.0.1:4848/api/health` (Windows: `curl.exe -s -m 3 http://127.0.0.1:4848/api/health`; plain `curl` in Windows PowerShell 5.1 is an alias of `Invoke-WebRequest`). If it answers `{"ok":true}` an AI Office is already running: ask whether to keep using it (skip step 6) or stop. If it is some other program, ask the user to choose a free port. For a different port `<port>`, start the server in step 6 with `AI_OFFICE_PORT=<port>` (Windows: `$env:AI_OFFICE_PORT = '<port>'` before starting) and tell the user that Claude Code sessions need `AI_OFFICE_PORT=<port>` in their environment for the hooks to find the server.
 
 6. Start the server in the background.
    - `mkdir -p -m 700 ~/.ai-office`
    - From `<dir>`: `nohup node packages/server/dist/index.js > ~/.ai-office/server.log 2>&1 &` then `echo $! > ~/.ai-office/server.pid`
    - Poll `curl -s -m 2 http://127.0.0.1:4848/api/health` for up to 10 seconds.
+   - Windows: `New-Item -ItemType Directory -Force $HOME\.ai-office`, then from `<dir>`: `$p = Start-Process node -ArgumentList 'packages\server\dist\index.js' -WorkingDirectory (Get-Location) -RedirectStandardOutput $HOME\.ai-office\server.log -RedirectStandardError $HOME\.ai-office\server.err.log -WindowStyle Hidden -PassThru` and `$p.Id | Set-Content $HOME\.ai-office\server.pid`. Poll `curl.exe -s -m 2 http://127.0.0.1:4848/api/health` for up to 10 seconds.
    - Some agent shells kill background jobs when a command returns. If the server is gone in step 7 although the log shows no error, say so and ask the user to run `cd <dir> && npm start` in their own terminal, or to use prompt 02.
 
-7. Verify the server: `curl -s http://127.0.0.1:4848/api/health` must print `{"ok":true}`. If it does not, show `tail -n 30 ~/.ai-office/server.log` (the log holds no token) and stop.
+7. Verify the server: `curl -s http://127.0.0.1:4848/api/health` must print `{"ok":true}`. If it does not, show `tail -n 30 ~/.ai-office/server.log` (the log holds no token) and stop (Windows: `Get-Content $HOME\.ai-office\server.log, $HOME\.ai-office\server.err.log -Tail 30`).
 
 8. Install the plugin.
    - From `<dir>`: `npm run plugin:install -- --dry-run` (add `--claude <path>` if you found the CLI off PATH). Show the user which accounts and commands it lists.
@@ -83,13 +86,13 @@ If a step fails, stop, show the last relevant lines of the error and say what yo
    - Then `npm run plugin:status`. Every account must show `marketplace: added` and `plugin: installed ... (up to date)`.
    - If the installer reports "No Claude Code account found", ask the user where their Claude config folder is and pass it with `--account <dir>`.
 
-9. Open the office: `open http://127.0.0.1:4848` on macOS, `xdg-open http://127.0.0.1:4848` on Linux. If neither works, print the URL.
+9. Open the office: `open http://127.0.0.1:4848` on macOS, `xdg-open http://127.0.0.1:4848` on Linux, `Start-Process http://127.0.0.1:4848` on Windows. If that does not work, print the URL.
 
 10. Tell the user, in plain words:
    - In every Claude Code session that was already open (including this one, if you are running in Claude Code), type `/reload-plugins` or restart the session so it loads the plugin hooks.
    - The page should show a green **Live** pill (the interface follows the browser language, so it may read **Ao vivo** or **En vivo**); each open project becomes a room. Keep the tab open to answer permission requests there.
-   - The server you started stops when the computer restarts or the process is killed (`kill $(cat ~/.ai-office/server.pid)` stops it).
-   - To start it automatically at login, run prompt 02: Read https://raw.githubusercontent.com/tfavareto/ai-office/main/docs/prompts/02-run-at-login.md and execute the entire block in the "Prompt" section.
+   - The server you started stops when the computer restarts or the process is killed (`kill $(cat ~/.ai-office/server.pid)` stops it; Windows: `Stop-Process -Id (Get-Content $HOME\.ai-office\server.pid)`).
+   - To start it automatically at login on macOS or Linux, run prompt 02 (on Windows, point to the "Windows: Task Scheduler" part of the installation guide instead): Read https://raw.githubusercontent.com/tfavareto/ai-office/main/docs/prompts/02-run-at-login.md and execute the entire block in the "Prompt" section.
    Do not set up run at login unless the user asks.
 
 ## Verification checklist

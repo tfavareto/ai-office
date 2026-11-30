@@ -7,7 +7,7 @@ Instructions for any coding agent (Claude Code, Codex, others) and for human con
 AI Office is a local web app that turns the Claude Code sessions running on your computer into a live virtual office:
 each open project is a room, each session is a person, subagents are colleagues who arrive and leave. A small Claude
 Code plugin lets you answer permission requests and send messages from the page. Everything stays on `127.0.0.1`.
-MIT licensed. Node.js 22+, npm workspaces, TypeScript strict, macOS and Linux.
+MIT licensed. Node.js 22+, npm workspaces, TypeScript strict, macOS, Linux and Windows.
 
 ## Map
 
