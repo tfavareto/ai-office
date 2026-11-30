@@ -126,8 +126,11 @@ describe('HireService.hire (real sessions)', () => {
     await service.hire({ projectPath: project, prompt: 'secret plan' });
 
     const scriptPath = opened[0]?.scriptPath ?? '';
-    expect(statSync(scriptPath).mode & 0o777).toBe(0o600);
-    expect(statSync(dirname(scriptPath)).mode & 0o777).toBe(0o700);
+    // Windows has no POSIX file modes; there the folder is private because it lives in the user's own temp folder.
+    if (process.platform !== 'win32') {
+      expect(statSync(scriptPath).mode & 0o777).toBe(0o600);
+      expect(statSync(dirname(scriptPath)).mode & 0o777).toBe(0o700);
+    }
     expect(scriptPath.endsWith(LAUNCHER_FILE)).toBe(true);
   });
 
